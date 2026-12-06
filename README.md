@@ -10,7 +10,8 @@ hace de backend para leer y guardar.
 - Visor principal: https://jaredjomar.github.io/ARCA-gantt/
   Carga los datos en vivo desde el repo privado JaredJomar/ARCA.
   Pide un token de GitHub, que queda guardado en el navegador
-  (localStorage) y no se envía a ningún otro sitio.
+  tras una carga correcta y solo se envía a la API de GitHub.
+  «Borrar token» elimina la credencial y cierra la vista cargada.
 - Vista compartida: https://jaredjomar.github.io/ARCA-gantt/shared.html
   No pide token ni acceso al repo: los datos van incrustados en
   la página. Se regenera automáticamente cada mañana y solo se
@@ -129,7 +130,10 @@ dependencias, el visor avisa y no calcula la ruta.
   y búsqueda por texto o número de issue. Buscar un número
   (con o sin #, por ejemplo 108) muestra solo ese issue; si es
   una subtarea, su padre queda visible y abierto para que se vea.
-- En móviles (hasta 700 px de ancho) la tabla muestra solo la
+- «Hoy» lleva la línea de tiempo al día actual o al extremo más
+  cercano cuando hoy queda fuera del rango. Los controles menos
+  frecuentes están en «Plan y edición» y «Exportar y compartir».
+- En ventanas de hasta 1050 px de ancho la tabla muestra solo la
   columna de tarea y la línea de tiempo se desplaza; pestaña
   Gráfica con gráfica circular solo de tareas técnicas, por
   persona o por estado, según el filtro actual. Cada grupo
@@ -163,7 +167,7 @@ dependencias, el visor avisa y no calcula la ruta.
   para ubicar hoy de un vistazo, y los fines de semana se
   sombrean. La edición Community no trae marcadores, así que
   la línea se logra con una sombra interior en cada celda.
-- La tabla arranca con 885 px de ancho y cada columna se puede
+- La tabla de escritorio arranca con hasta 885 px de ancho y cada columna se puede
   ensanchar arrastrando el borde derecho de su encabezado. La
   edición Community no incluye resize de columnas, así que está
   implementado a mano. Al pasar el cursor sobre el nombre de una
@@ -214,7 +218,7 @@ dependencias, el visor avisa y no calcula la ruta.
   con los datos cargados en ese momento, lista para enviar
   como archivo. Es de solo lectura e incluye filtros, camino
   crítico y baseline si la hay.
-- Compartir enlace: copia el enlace a la vista compartida
+- Copiar enlace: copia el enlace a la vista compartida
   (`shared.html`).
 - Exportar CSV: descarga las tareas (número, WBS, título,
   asignado, fechas, progreso y estado) en un archivo que abre
@@ -242,6 +246,14 @@ edición ni token. Al abrir, la línea de tiempo arranca en la semana actual (el
 - `baseline.json`: la baseline guardada (se crea al guardar
   la primera baseline desde el visor).
 - `README.md`: este archivo.
+
+## Pruebas locales
+
+- `node --test tests/regressions.cjs` comprueba reglas de fechas
+  y el manejo de fallos al editar.
+- `node --test tests/browser.cjs` requiere Playwright y Chromium.
+  Carga el Gantt real en escritorio y móvil con respuestas de GitHub
+  simuladas. No requiere un token real ni modifica issues.
 
 ## Lo que no hace
 
