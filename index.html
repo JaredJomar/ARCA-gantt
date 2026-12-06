@@ -95,30 +95,86 @@
     #gantt_here .gantt_layout, #gantt_here .gantt_layout_cell, #gantt_here .gantt_grid_data, #gantt_here .gantt_task_bg, #gantt_here .gantt_data_area, #gantt_here .gantt_task_data, #gantt_here .gantt_grid_data_inner, #gantt_here .gantt_task_scale, #gantt_here .gantt_grid_scale { overflow: visible !important; height: auto !important; max-height: none !important; }
     #gantt_here .gantt_ver_scroll, #gantt_here .gantt_hor_scroll, #gantt_here .gantt_scroll { display: none !important; }
   }
+  :root { color-scheme: light; --arca-ink: #10273b; --arca-accent: #00665d; --arca-line: #d6e1e8; }
+  body { background: #f0f4f7; color: var(--arca-ink); }
+  header { background: linear-gradient(110deg, #10273b, #174958); padding: 18px clamp(14px, 3vw, 32px); }
+  header h1 { font-size: clamp(1.4rem, 3vw, 1.95rem); letter-spacing: -.025em; }
+  header p { color: #e1eef2; opacity: 1; }
+  .eyebrow { display: block; color: #95e1d5; font-size: .72rem; letter-spacing: .11em; font-weight: 700; margin-bottom: 5px; }
+  .panel, .control-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .panel { border-color: var(--arca-line); }
+  #controls { flex-direction: column; align-items: stretch; }
+  #controls label { display: inline-flex; gap: 5px; align-items: center; }
+  .control-row + .control-row { border-top: 1px solid var(--arca-line); padding-top: 8px; }
+  .control-row > details > summary { cursor: pointer; padding: 7px 2px; font-weight: 600; font-size: 14px; }
+  .control-row > details[open] { flex-basis: 100%; }
+  .control-row > details .control-row { padding: 2px 0 6px; }
+  .control-row input[type="checkbox"] { accent-color: var(--arca-accent); }
+  .panel input, .panel select { box-sizing: border-box; min-height: 34px; font: inherit; }
+  .panel input[type="search"] { padding: 6px 10px; border: 1px solid var(--arca-line); border-radius: 6px; }
+  .panel input[type="checkbox"] { min-height: 0; }
+  .panel a { color: var(--arca-accent); font-weight: 600; }
+  #fSearch { flex: 1 1 180px; max-width: 300px; }
+  .view-switch { display: inline-flex; gap: 2px; background: #edf3f6; padding: 2px; border-radius: 8px; }
+  button { background: #00665d; border-color: #00665d; }
+  button.secondary:not(:disabled):hover { background: #edf4f7; }
+  button.secondary.active, .tabbar button.active, .pie-controls button.active { color: #00534b; background: #d9f3ed; border-color: #268176; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  :is(button, input, select, summary, a):focus-visible { outline: 2px solid #00665d; outline-offset: 2px; }
+  .legend { gap: 8px 14px; }
+  #meta { font-weight: 600; }
+  #ntTitle { flex: 1 1 200px; max-width: 380px; }
+  #status { overflow-wrap: anywhere; }
+  #status:not(.error) { color: #425c6c; }
+  #gantt_here { border-color: var(--arca-line); box-shadow: 0 4px 18px #10273b0d; }
+  #gantt_here .gantt_grid_head_cell { color: #183649; font-weight: 650; }
+  #ganttEmpty { margin: 8px 20px; padding: 12px; background: #fff; border: 1px solid var(--arca-line); border-radius: 8px; }
+  .pie-wrap { background: #fff; border: 1px solid var(--arca-line); border-radius: 10px; margin: 10px 20px; }
+  @media (max-width: 700px) {
+    .panel { padding: 8px 12px; }
+    #controls { gap: 5px; }
+    .control-row { gap: 6px 8px; }
+    .control-row + .control-row { padding-top: 5px; }
+    #controls label select { width: auto; max-width: min(44vw, 185px); }
+    #fSearch { flex-basis: 120px; min-width: 0; }
+    .view-switch { flex-shrink: 0; }
+    .view-switch button { padding-inline: 8px; }
+    .legend { display: none; }
+    #ganttEmpty { margin: 8px; }
+  }
+  @media print {
+    #gantt_here { box-shadow: none; }
+    #ganttEmpty { display: none; }
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>ARCA - Gantt clásico</h1>
-  <p>Datos en vivo desde los issues de GitHub (repo JaredJomar/ARCA). Arrastra barras para cambiar fechas, estira para cambiar duración, arrastra entre barras para crear dependencias. Todo se guarda en el issue. Arrastra el borde derecho de un encabezado de columna para ensancharla.</p>
+  <span class="eyebrow">PROYECTO ARCA</span>
+  <h1>Cronograma de trabajo</h1>
+  <p>Consulta tareas, hitos y dependencias desde los issues de GitHub.</p>
 </header>
 
 <div class="panel">
-  <input type="password" id="token" placeholder="Pega tu token de GitHub" autocomplete="off">
+  <input type="password" id="token" aria-label="Token de GitHub" placeholder="Pega tu token de GitHub" autocomplete="off">
   <button id="load">Cargar Gantt</button>
   <button id="clear" class="secondary">Borrar token</button>
-  <span style="font-size:13px;">El token se guarda en este dispositivo, nunca en un servidor. Para ver basta uno de lectura; para editar necesitas uno con escritura.</span>
+  <a href="./shared.html">Ver sin token</a>
   <details class="token-help">
-    <summary>¿Cómo creo el token con escritura?</summary>
+    <summary>Ayuda con el token</summary>
+    <p>El navegador guarda el token tras una carga correcta y solo lo envía a la API de GitHub. Para editar necesitas permiso de escritura.</p>
     <div>En GitHub: Settings, Developer settings, Personal access tokens, Tokens (classic), Generate new token (classic). Marca el scope repo y ponle expiración corta. El token clásico es el que funciona para colaboradores: el fine-grained no incluye repos de otra cuenta personal. Pégalo arriba y pulsa Cargar Gantt. Se puede revocar en un clic si se expone.</div>
   </details>
 </div>
 
 <div class="panel" id="controls" style="display:none;">
-  <strong style="font-size:14px;">Vista:</strong>
+  <div class="control-row">
+  <div class="view-switch" role="group" aria-label="Escala del cronograma">
   <button class="secondary viewbtn" data-mode="Day">Día</button>
   <button class="secondary viewbtn active" data-mode="Week">Semana</button>
   <button class="secondary viewbtn" data-mode="Month">Mes</button>
+  </div>
+  <button id="todayBtn" class="secondary">Hoy</button>
   <label>Asignado:
     <select id="fAssignee"><option value="all">Todos</option></select>
   </label>
@@ -130,17 +186,41 @@
       <option value="overdue">Atrasada</option>
     </select>
   </label>
-  <input type="text" id="fSearch" placeholder="Buscar tarea o #número">
+  <input type="search" id="fSearch" aria-label="Buscar tarea o número de issue" placeholder="Buscar tarea o #número">
   <button id="clearFiltersBtn" class="secondary">Limpiar filtros</button>
+  </div>
+  <div class="control-row">
+  <button id="criticalBtn" class="secondary">Camino crítico</button>
+  <button id="workloadBtn" class="secondary">Carga por persona</button>
+  <details>
+  <summary>Plan y edición</summary>
+  <div class="control-row">
   <label><input type="checkbox" id="groupPerson"> Agrupar por persona</label>
   <label><input type="checkbox" id="editToggle"> Edición</label>
   <label><input type="checkbox" id="autoMove"> Mover dependientes</label>
   <label title="Revisa GitHub cada minuto y actualiza el Gantt sin recargar la página"><input type="checkbox" id="autoRefreshToggle" checked> Actualización automática</label>
   <span id="autoRefreshMsg" style="font-size:13px;"></span>
-  <button id="criticalBtn" class="secondary">Camino crítico</button>
   <button id="saveBaselineBtn" class="secondary">Guardar baseline</button>
   <label><input type="checkbox" id="showBaseline"> Mostrar baseline</label>
-  <button id="workloadBtn" class="secondary">Carga por persona</button>
+  <button id="undoBtn" class="secondary">Deshacer</button>
+  <button id="redoBtn" class="secondary">Rehacer</button>
+  <button id="newTaskBtn" class="secondary">Nueva tarea</button>
+  </div>
+  </details>
+  <details>
+  <summary>Exportar y compartir</summary>
+  <div class="control-row">
+  <button id="exportBtn" class="secondary">Exportar HTML</button>
+  <button id="shareBtn" class="secondary">Copiar enlace</button>
+  <button id="printBtn" class="secondary">Imprimir / PDF</button>
+  <button id="csvBtn" class="secondary">Exportar CSV</button>
+  <button id="xmlBtn" class="secondary">Exportar Project XML</button>
+  <span id="shareMsg" role="status" style="font-size:13px;"></span>
+  </div>
+  </details>
+  </div>
+  <div class="control-row">
+  <span id="meta" style="font-size:13px;"></span>
   <span class="legend">
     <span><span class="swatch" style="background:#1f6feb;"></span>Abierta</span>
     <span><span class="swatch" style="background:#2da44e;"></span>Cerrada</span>
@@ -149,21 +229,12 @@
     <span><span class="swatch" style="background:#8a94a6;"></span>Baseline</span>
     <span>&rarr; Flecha: color de la tarea origen (varía si varias llegan al mismo issue)</span>
   </span>
-  <span id="meta" style="font-size:13px;"></span>
-  <button id="exportBtn" class="secondary">Exportar HTML</button>
-  <button id="shareBtn" class="secondary">Compartir enlace</button>
-  <button id="printBtn" class="secondary">Imprimir / PDF</button>
-  <button id="undoBtn" class="secondary">Deshacer</button>
-  <button id="redoBtn" class="secondary">Rehacer</button>
-  <button id="newTaskBtn" class="secondary">Nueva tarea</button>
-  <button id="csvBtn" class="secondary">Exportar CSV</button>
-  <button id="xmlBtn" class="secondary">Exportar Project XML</button>
-  <span id="shareMsg" style="font-size:13px;"></span>
+  </div>
 </div>
 
 <div class="panel" id="newTaskForm" style="display:none;">
   <strong style="font-size:14px;">Nueva tarea</strong>
-  <input type="text" id="ntTitle" placeholder="Título de la tarea" style="min-width:280px;">
+  <input type="text" id="ntTitle" aria-label="Título de la tarea" placeholder="Título de la tarea">
   <label>Asignado:
     <select id="ntAssignee"><option value="">Sin asignar</option></select>
   </label>
@@ -174,7 +245,7 @@
   <span id="ntMsg" style="font-size:13px;"></span>
 </div>
 
-<div id="status">Escribe tu token y pulsa «Cargar Gantt».</div>
+<div id="status" role="status">Escribe tu token y pulsa «Cargar Gantt».</div>
 <div id="focusBanner" style="display:none; margin: 0 20px 12px; padding: 8px 12px; background: #fff8c5; border: 1px solid #d4a017; border-radius: 6px; font-size: 13px;">
   <span id="focusBannerText"></span>
   <button id="focusClearBtn" class="secondary" style="margin-left: 8px;">Quitar filtro</button>
@@ -185,6 +256,7 @@
     <button class="secondary tabbtn" data-tab="pie">Gráfica</button>
   </div>
   <div id="ganttTab">
+  <p id="ganttEmpty" role="status" hidden>No hay tareas que coincidan con los filtros.</p>
   <div id="gantt_here"></div>
   <div id="workload" style="display:none;">
     <strong>Carga por persona</strong>
@@ -194,7 +266,7 @@
       <tbody id="workloadBody"></tbody>
     </table>
   </div>
-  <p id="linkHelp" style="font-size:13px; margin: 0 20px 24px;">Para quitar un enlace: haz clic en la flecha y pulsa Supr (se pide confirmación). Los enlaces nuevos se guardan como dependencia fin-a-inicio: el texto del issue solo guarda el par de issues, no el tipo.</p>
+  <p id="linkHelp" style="font-size:13px; margin: 0 20px 24px;">Con Edición activa puedes mover barras, estirar su duración y crear dependencias. Para quitar una dependencia, selecciona la flecha y pulsa Supr.</p>
   </div>
   <div id="pieTab" style="display:none;">
     <div class="pie-controls">
@@ -237,13 +309,18 @@ let currentScaleMode = "Week";
 // Actualización automática (sin recargar la página)
 const AUTO_REFRESH_MS = 60000;
 const AUTO_REFRESH_KEY = "arca_gantt_autorefresh";
-let autoRefreshOn = localStorage.getItem(AUTO_REFRESH_KEY) !== "0";
+function storedPreference(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+let autoRefreshOn = storedPreference(AUTO_REFRESH_KEY) !== "0";
 let autoRefreshTimer = null;
 let lastIssues = null;
 let lastIssuesSig = "";
 let checkingUpdates = false;
 let isLoading = false;
 let isSaving = false;
+let activeToken = "";
+let dataRevision = 0;
 let autoRefreshFails = 0;
 // Foco en dependencias (clic en una flecha)
 let focusLinkId = null;
@@ -288,13 +365,13 @@ function dayNum(d) {
   return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 }
 function authHeaders() {
-  return { "Authorization": "Bearer " + $("#token").value.trim(), "Accept": "application/vnd.github+json", "Content-Type": "application/json" };
+  return { "Authorization": "Bearer " + activeToken, "Accept": "application/vnd.github+json", "Content-Type": "application/json" };
 }
 
 // Parseo del cuerpo del issue (mismas reglas que el visor anterior)
 function parseDateLine(body, key) {
   const m = body && body.match(new RegExp("^" + key + ":\\s*(\\d{4}-\\d{2}-\\d{2})", "m"));
-  return m ? m[1] : null;
+  return m && fmtDate(parseYMD(m[1])) === m[1] ? m[1] : null;
 }
 // Dependencias con tipo: "Depende de: #12 (SS), #15, #20 (FF)".
 // Sin paréntesis es fin-a-inicio (FS). Tipos DHTMLX: 0=FS, 1=SS, 2=FF, 3=SF.
@@ -319,7 +396,7 @@ function parseDepsArr(body) {
 function parseProgress(body, state) {
   if (state === "closed") return 100;
   const m = body && body.match(/Progreso[^:]*:\s*(\d+)%/);
-  return m ? parseInt(m[1], 10) : 0;
+  return m ? Math.min(100, parseInt(m[1], 10)) : 0;
 }
 function statusClsFor(state, inclEnd) {
   if (state === "closed") return "closed";
@@ -328,10 +405,12 @@ function statusClsFor(state, inclEnd) {
 }
 
 // Reescritura del cuerpo del issue (solo las líneas que cambia el visor)
-function rewriteDates(body, gs, gd) {
-  let out = body || "";
+function rewriteTaskDates(task, gs, gd) {
+  let out = task.body || "";
   if (/^GanttStart:/m.test(out)) out = out.replace(/^GanttStart:.*$/m, "GanttStart: " + gs);
   else out += "\nGanttStart: " + gs;
+  // Equal explicit dates denote a milestone, not a one-day bar.
+  if (gs === gd && task.type !== "milestone") return out.replace(/^GanttDue:[^\r\n]*(?:\r?\n|$)/m, "");
   if (/^GanttDue:/m.test(out)) out = out.replace(/^GanttDue:.*$/m, "GanttDue: " + gd);
   else out += "\nGanttDue: " + gd;
   return out;
@@ -386,11 +465,8 @@ async function fetchAllIssues(token) {
 // guardado local el cuerpo ya coincide con GitHub y no hay que re-pintar.
 function issuesSignature(issues) {
   const sorted = issues.filter(i => !i.pull_request).slice().sort((a, b) => a.number - b.number);
-  let s = "";
-  for (const i of sorted) {
-    s += i.number + "|" + i.state + "|" + i.title + "|" + (i.body || "") + "|" + (i.assignees || []).map(a => a.login).join(",") + "\n";
-  }
-  return s;
+  return JSON.stringify([fmtDate(new Date()), subIssueMap,
+    sorted.map(i => [i.number, i.state, i.title, i.body, (i.assignees || []).map(a => a.login)])]);
 }
 function noteLocalBodyChange(num, newBody) {
   if (!lastIssues) return;
@@ -406,19 +482,22 @@ function stopAutoRefresh() {
   if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
 }
 async function checkForUpdates() {
-  if (!autoRefreshOn || !ganttReady || checkingUpdates || isLoading || isSaving || justDragged) return;
+  if (!autoRefreshOn || !activeToken || !ganttReady || checkingUpdates || isLoading || isSaving || applyingHistory || justDragged) return;
   if (document.hidden) return;
-  const token = $("#token").value.trim();
-  if (!token) return;
+  const token = activeToken;
+  const revision = dataRevision;
   const st = (typeof gantt.getState === "function") ? gantt.getState() : null;
   if (st && st.drag_mode) return;
   checkingUpdates = true;
   try {
     const issues = await fetchAllIssues(token);
+    let freshMap = subIssueMap;
     try {
       const sj = await fetch("subissues.json");
-      if (sj.ok) subIssueMap = await sj.json();
+      if (sj.ok) freshMap = await sj.json();
     } catch (e) { /* se conserva el mapa anterior */ }
+    if (revision !== dataRevision || !autoRefreshOn || isLoading || isSaving || applyingHistory || justDragged || gantt.getState().drag_mode) return;
+    subIssueMap = freshMap;
     const sig = issuesSignature(issues);
     const now = new Date();
     if (sig === lastIssuesSig) {
@@ -434,14 +513,17 @@ async function checkForUpdates() {
     setStatus("Actualizado automáticamente: " + new Date().toLocaleString("es-PR") + " · " + changed.length + " cambio(s): " + label + ".");
     $("#autoRefreshMsg").textContent = "Actualizado " + now.toLocaleTimeString("es-PR") + " · " + changed.length + " cambio(s)";
     if (focusLinkId) {
-      if (gantt.getLink(focusLinkId)) applyLinkFocus(focusLinkId);
+      if (gantt.isLinkExists(focusLinkId)) applyLinkFocus(focusLinkId);
       else clearLinkFocus();
     }
   } catch (e) {
+    if (revision !== dataRevision || !autoRefreshOn) return;
     autoRefreshFails++;
     $("#autoRefreshMsg").textContent = "No se pudo revisar (" + e.message + ")";
     if (autoRefreshFails >= 3) {
       stopAutoRefresh();
+      autoRefreshOn = false;
+      $("#autoRefreshToggle").checked = false;
       setStatus("Actualización automática pausada tras 3 intentos fallidos: " + e.message + " Revisa tu token.", true);
     }
   } finally {
@@ -454,50 +536,70 @@ function syncFromIssues(freshIssues) {
   const fields = ["text", "start_date", "end_date", "inclusiveEnd", "progress", "assignees", "assignee", "state", "statusCls", "body", "rest_id", "order", "wbs"];
   const changed = [];
   const addedIds = new Set();
-  const desc = t => t.text + "|" + fmtDate(t.start_date) + "|" + fmtDate(t.inclusiveEnd) + "|" + Math.round(t.progress * 100) + "|" + t.state;
+  const desc = t => JSON.stringify([t.text, fmtDate(t.start_date), fmtDate(t.inclusiveEnd), t.progress, t.statusCls, t.assignee, t.wbs, t.type]);
   suppressLinkEvents = true;
-  for (const nt of built.tasks) {
-    if (gantt.isTaskExists(String(nt.id))) continue;
-    const copy = { id: String(nt.id) };
-    for (const f of fields) if (f in nt) copy[f] = nt[f];
-    if ("type" in nt) copy.type = nt.type;
-    gantt.addTask(copy);
-    addedIds.add(String(nt.id));
-    changed.push("#" + nt.id + " (nueva)");
-  }
-  for (const nt of built.tasks) {
-    const id = String(nt.id);
-    if (addedIds.has(id) || !gantt.isTaskExists(id)) continue;
-    const t = gantt.getTask(id);
-    const before = desc(t);
-    for (const f of fields) if (f in nt) t[f] = nt[f];
-    if ("type" in nt) t.type = nt.type; else delete t.type;
-    if (!nt.parent) delete t.parent;
-    gantt.updateTask(id);
-    if (desc(t) !== before) changed.push("#" + id);
-  }
-  for (const nt of built.tasks) {
-    if (!nt.parent) continue;
-    const t = gantt.getTask(String(nt.id));
-    if (t && String(t.parent) !== String(nt.parent)) {
-      t.parent = String(nt.parent);
-      gantt.updateTask(String(nt.id));
+  try {
+    gantt.batchUpdate(() => {
+    for (const nt of built.tasks) {
+      if (gantt.isTaskExists(String(nt.id))) continue;
+      const copy = { id: String(nt.id) };
+      for (const f of fields) if (f in nt) copy[f] = nt[f];
+      if ("type" in nt) copy.type = nt.type;
+      gantt.addTask(copy);
+      addedIds.add(String(nt.id));
+      changed.push("#" + nt.id + " (nueva)");
     }
+    for (const nt of built.tasks) {
+      const id = String(nt.id);
+      if (addedIds.has(id) || !gantt.isTaskExists(id)) continue;
+      const t = gantt.getTask(id);
+      const before = desc(t);
+      for (const f of fields) if (f in nt) t[f] = nt[f];
+      if ("type" in nt) t.type = nt.type; else delete t.type;
+      gantt.updateTask(id);
+      if (desc(t) !== before) changed.push("#" + id);
+    }
+      const root = gantt.config.root_id;
+      const reparented = built.tasks.filter(t =>
+        String(gantt.getParent(t.id)) !== String(t.parent || root));
+      // Detach changed rows first so reversing a branch cannot create a temporary cycle.
+      for (const t of reparented) {
+        if (String(gantt.getParent(t.id)) !== String(root)) gantt.moveTask(t.id, -1, root);
+      }
+      for (const t of reparented) {
+        if (t.parent) gantt.moveTask(t.id, -1, t.parent);
+    }
+    const gone = [];
+    gantt.eachTask(t => { if (!newById.has(String(t.id))) gone.push(String(t.id)); });
+    for (const id of gone) {
+      if (gantt.isTaskExists(id)) gantt.deleteTask(id);
+      changed.push("#" + id + " (eliminada)");
+    }
+    const byPair = new Map(built.links.map(l => [l.source + ":" + l.target, l]));
+    for (const l of gantt.getLinks().slice()) {
+      const key = l.source + ":" + l.target;
+      const fresh = byPair.get(key);
+      if (!fresh) {
+        gantt.deleteLink(l.id);
+        changed.push("#" + l.target + " (enlace eliminado)");
+      } else {
+        byPair.delete(key);
+        if (String(l.type) !== String(fresh.type)) {
+          l.type = fresh.type;
+          gantt.updateLink(l.id);
+          changed.push("#" + l.target + " (enlace actualizado)");
+        }
+      }
+    }
+    for (const l of byPair.values()) {
+      gantt.addLink(l);
+      changed.push("#" + l.target + " (enlace nuevo)");
+    }
+    });
+  } finally {
+    suppressLinkEvents = false;
   }
-  const gone = [];
-  gantt.eachTask(t => { if (!newById.has(String(t.id))) gone.push(String(t.id)); });
-  for (const id of gone) {
-    if (gantt.isTaskExists(id)) gantt.deleteTask(id);
-    changed.push("#" + id + " (eliminada)");
-  }
-  const newLinkIds = new Set(built.links.map(l => l.id));
-  for (const l of gantt.getLinks().slice()) {
-    if (!newLinkIds.has(l.id)) gantt.deleteLink(l.id);
-  }
-  for (const l of built.links) {
-    if (!gantt.getLink(l.id)) gantt.addLink({ id: l.id, source: l.source, target: l.target, type: l.type });
-  }
-  suppressLinkEvents = false;
+  if (selectedLinkId && !gantt.isLinkExists(selectedLinkId)) selectedLinkId = null;
   currentTasks = built.tasks;
   currentLinks = built.links;
   recomputeRollup();
@@ -505,10 +607,9 @@ function syncFromIssues(freshIssues) {
   if (criticalOn) computeCriticalPath();
   updateMeta();
   gantt.sort($("#groupPerson").checked ? "assignee" : "order");
+  buildAssigneeFilter(currentTasks);
   linkColorsDirty = true;
-  gantt.refreshData();
-  fitGanttHeight();
-  if (window.__pieOpen && typeof renderPie === "function") renderPie();
+  applyFilters();
   const wl = $("#workload");
   if (wl && wl.style.display !== "none") renderWorkload();
   return changed;
@@ -879,18 +980,9 @@ function buildData(issues) {
     const body = i.body || "";
     const gs = parseDateLine(body, "GanttStart");
     const gd = parseDateLine(body, "GanttDue");
-    let start, inclEnd, milestone = false;
-    if (gs && gd) {
-      start = parseYMD(gs);
-      inclEnd = parseYMD(gd);
-      if (gd === gs) milestone = true;
-    } else if (gs) {
-      start = parseYMD(gs);
-      inclEnd = addDaysDate(start, 1);
-    } else {
-      start = parseYMD((i.created_at || "").slice(0, 10));
-      inclEnd = addDaysDate(start, 1);
-    }
+    const start = parseYMD(gs || i.created_at.slice(0, 10));
+    let inclEnd = gd ? parseYMD(gd) : new Date(start);
+    const milestone = Boolean(gs && gs === gd);
     if (inclEnd < start) inclEnd = start;
     const endEx = milestone ? new Date(start) : addDaysDate(inclEnd, 1);
     const logins = (i.assignees || []).map(a => a.login);
@@ -936,12 +1028,13 @@ function refreshTaskMeta(task) {
   task.statusCls = statusClsFor(task.state, task.inclusiveEnd);
 }
 function updateMeta() {
-  let closed = 0, overdue = 0;
-  currentTasks.forEach(t => {
+  let total = 0, closed = 0, overdue = 0;
+  gantt.eachTask(t => {
+    total++;
     if (t.statusCls === "closed") closed++;
     if (t.statusCls === "overdue") overdue++;
   });
-  let msg = currentTasks.length + " tareas · " + closed + " cerradas · " + (currentTasks.length - closed) + " abiertas · " + overdue + " atrasadas";
+  let msg = total + " tareas · " + closed + " cerradas · " + (total - closed) + " abiertas · " + overdue + " atrasadas";
   if (criticalOn) msg += " · " + criticalSet.size + " en camino crítico";
   $("#meta").textContent = msg;
 }
@@ -997,10 +1090,10 @@ function initGantt() {
     { name: "varEnd", label: "Desv. fin", width: 80, template: t => varianceText(t, "end") }
   ];
   __fullCols = gantt.config.columns;
-  __compactCols = (window.innerWidth <= 700);
+  __compactCols = (window.innerWidth <= 1050);
   if (__compactCols) { gantt.config.columns = compactColumns(); }
-  gantt.config.grid_width = __compactCols ? compactGridWidth() : 885;
-  if (__compactCols) { gantt.config.touch = "force"; }
+  gantt.config.grid_width = __compactCols ? compactGridWidth() : desktopGridWidth();
+  if (window.innerWidth <= 700) { gantt.config.touch = "force"; }
   gantt.config.row_height = 28;
   gantt.config.bar_height = 18;
   gantt.config.min_column_width = 50;
@@ -1156,6 +1249,7 @@ function initGantt() {
   });
   // Guardar fechas antes de arrastrar, para revertir si el guardado falla
   gantt.attachEvent("onBeforeTaskDrag", function (id, mode) {
+    if (!activeToken || isLoading || isSaving || applyingHistory) return false;
     const t = gantt.getTask(id);
     if (gantt.hasChild(id)) {
       setStatus("Esta tarea agrupa subtareas: mueve las subtareas, no la tarea padre. Sus fechas se calculan de sus hijas.", false);
@@ -1177,6 +1271,16 @@ function initGantt() {
     if (mode === "move" || mode === "resize") handleDateChange(task);
     else if (mode === "progress") handleProgressChange(task);
   });
+  gantt.attachEvent("onBeforeLinkAdd", (id, link) => {
+    if (suppressLinkEvents) return true;
+    if (!activeToken || isLoading || isSaving || applyingHistory) return false;
+    if (gantt.getLinks().some(l => String(l.source) === String(link.source) && String(l.target) === String(link.target))) {
+      setStatus("Ya existe una dependencia entre esas tareas.", true);
+      return false;
+    }
+    return true;
+  });
+  gantt.attachEvent("onBeforeLinkDelete", () => suppressLinkEvents || Boolean(activeToken && !isLoading && !isSaving && !applyingHistory));
   gantt.attachEvent("onAfterLinkAdd", function (id, link) {
     if (suppressLinkEvents) return;
     handleLinkAdd(link);
@@ -1191,7 +1295,7 @@ function initGantt() {
     // en ese caso solo se expande, sin abrir el issue en GitHub.
     if (e && e.target && e.target.closest && e.target.closest(".gantt_tree_icon")) return true;
     selectedLinkId = null;
-    window.open("https://github.com/" + REPO + "/issues/" + id, "_blank");
+    window.open("https://github.com/" + REPO + "/issues/" + id, "_blank", "noopener");
     return true;
   });
   gantt.attachEvent("onLinkClick", function (id) {
@@ -1206,6 +1310,20 @@ function initGantt() {
   setScale("Week");
   gantt.init("gantt_here");
   enableColumnResize();
+  gantt.attachEvent("onGanttRender", fitGanttHeight);
+  gantt.attachEvent("onGanttRender", routeLinks);
+  window.addEventListener("resize", fitGanttHeight);
+  const holder = $("#gantt_here");
+  let routeTimer;
+  const scheduleRoute = () => {
+    clearTimeout(routeTimer);
+    routeTimer = setTimeout(routeLinks, 100);
+  };
+  holder.addEventListener("scroll", scheduleRoute, true);
+  new MutationObserver(scheduleRoute).observe(holder, { childList: true, subtree: true });
+  document.querySelectorAll("#controls details, .token-help").forEach(details => {
+    details.addEventListener("toggle", fitGanttHeight);
+  });
   ganttReady = true;
 }
 
@@ -1231,7 +1349,7 @@ function attachBaseline() {
 async function loadBaseline() {
   try {
     const res = await fetch("https://api.github.com/repos/" + GANTT_REPO + "/contents/baseline.json", {
-      headers: { "Authorization": "Bearer " + $("#token").value.trim(), "Accept": "application/vnd.github+json" }
+      headers: { "Authorization": "Bearer " + activeToken, "Accept": "application/vnd.github+json" }
     });
     if (!res.ok) return null;
     const j = await res.json();
@@ -1241,69 +1359,53 @@ async function loadBaseline() {
   }
 }
 
-async function load() {
-  const token = $("#token").value.trim();
+async function load(token = $("#token").value.trim()) {
+  if (isLoading || isSaving || applyingHistory) return;
   if (!token) { setStatus("Primero pega tu token de GitHub.", true); return; }
-  localStorage.setItem("arca_gantt_token", token);
   isLoading = true;
-  focusLinkId = null;
-  focusSet = null;
-  const fb0 = $("#focusBanner");
-  if (fb0) fb0.style.display = "none";
+  dataRevision++;
+  $("#load").disabled = true;
+  $("#clear").disabled = true;
+  $("#token").readOnly = true;
   setStatus("Cargando issues desde GitHub...");
   try {
     const issues = await fetchAllIssues(token);
-    lastIssues = issues;
-    lastIssuesSig = issuesSignature(issues);
+    const changingToken = activeToken !== token;
     try {
       const sj = await fetch("subissues.json");
       if (sj.ok) subIssueMap = await sj.json();
     } catch (e) { subIssueMap = {}; }
     const built = buildData(issues);
-    if (!built.tasks.length) { isLoading = false; setStatus("No se encontraron issues en " + REPO + ".", true); return; }
+    if (!built.tasks.length) throw new Error("No se encontraron issues en " + REPO + ".");
+    lastIssues = issues;
+    lastIssuesSig = issuesSignature(issues);
+    selectedLinkId = focusLinkId = focusSet = null;
+    updateFocusBanner();
+    if (changingToken) {
+      undoStack = [];
+      redoStack = [];
+      $("#editToggle").checked = false;
+      $("#newTaskForm").style.display = "none";
+    }
+    activeToken = token;
+    try { localStorage.setItem("arca_gantt_token", token); } catch (e) {}
     currentTasks = built.tasks;
     currentLinks = built.links;
     $("#wrap").style.display = "block";
     $("#controls").style.display = "flex";
     initGantt();
+    gantt.config.readonly = !$("#editToggle").checked;
     buildAssigneeFilter(built.tasks);
     suppressLinkEvents = true;
     gantt.clearAll();
-    gantt.attachEvent("onGanttRender", fitGanttHeight);
-    gantt.attachEvent("onGanttRender", routeLinks);
-    window.addEventListener("resize", fitGanttHeight);
     gantt.parse({ data: built.tasks, links: built.links });
     linkColorsDirty = true;
     fitGanttHeight();
     routeLinks();
-    // Re-enrutar al desplazar: DHTMLX renderiza los enlaces del viewport al hacer scroll
-    // y ese render no siempre dispara onGanttRender.
-    (function () {
-      var holder = document.getElementById("gantt_here");
-      if (!holder) return;
-      var t = null;
-      holder.addEventListener("scroll", function () {
-        if (t) clearTimeout(t);
-        t = setTimeout(routeLinks, 150);
-      }, true);
-    })();
-    // Re-enrutar cuando DHTMLX recree los enlaces (scroll, filtros, escala).
-    // Solo childList (no attributes): los cambios de estilo de routeLinks
-    // no disparan el observador.
-    (function () {
-      var holder = document.getElementById("gantt_here");
-      if (!holder || typeof MutationObserver === "undefined") return;
-      var t = null;
-      var obs = new MutationObserver(function () {
-        if (t) clearTimeout(t);
-        t = setTimeout(routeLinks, 100);
-      });
-      obs.observe(holder, { childList: true, subtree: true });
-    })();
     if (restoreFilters()) applyFilters();
     suppressLinkEvents = false;
     const bl = await loadBaseline();
-    if (bl) currentBaseline = bl;
+    currentBaseline = bl;
     afterDataLoad();
     updateHistoryButtons();
     if (!window.__arcaScrolledToWeek) {
@@ -1323,17 +1425,25 @@ async function load() {
       window.__arcaScrolledToWeek = true;
     }
     setStatus("Actualizado: " + new Date().toLocaleString("es-PR") + ". Clic en una barra abre su issue. Arrastra para editar (necesitas token con escritura).");
-    isLoading = false;
+    autoRefreshFails = 0;
+    $("#autoRefreshMsg").textContent = "";
     startAutoRefresh();
+    return true;
   } catch (e) {
-    isLoading = false;
     setStatus(e.message, true);
+  } finally {
+    suppressLinkEvents = false;
+    isLoading = false;
+    $("#load").disabled = false;
+    $("#clear").disabled = false;
+    $("#token").readOnly = false;
   }
 }
 
 // Guardado en GitHub
 async function patchIssueBody(task, newBody) {
   isSaving = true;
+  dataRevision++;
   try {
     const res = await fetch("https://api.github.com/repos/" + REPO + "/issues/" + task.id, {
       method: "PATCH",
@@ -1341,11 +1451,10 @@ async function patchIssueBody(task, newBody) {
       body: JSON.stringify({ body: newBody })
     });
     if (res.ok) { noteLocalBodyChange(task.id, newBody); return true; }
-    if (res.status === 403) {
-      setStatus("Tu token es de solo lectura: para editar, pega un token con permiso de escritura (fine-grained, solo repo ARCA, Issues en lectura y escritura). La barra volvió a su fecha anterior.", true);
-      return false;
-    }
-    setStatus("Error al guardar #" + task.id + ": GitHub devolvió " + res.status + ".", true);
+    setStatus("No se pudo guardar #" + task.id + " (GitHub " + res.status + "). Revisa el acceso del token e inténtalo de nuevo.", true);
+    return false;
+  } catch (e) {
+    setStatus("No se pudo conectar con GitHub para guardar #" + task.id + ".", true);
     return false;
   } finally {
     isSaving = false;
@@ -1356,13 +1465,6 @@ function revertTask(task) {
   task.end_date = new Date(task._preEndEx);
   task.progress = task._preProgress;
   task.inclusiveEnd = task.type === "milestone" ? new Date(task._preStart) : addDaysDate(task._preEndEx, -1);
-  gantt.updateTask(task.id);
-  refreshTaskMeta(task);
-}
-function revertTaskTo(task, oldStart, oldEndEx) {
-  task.start_date = new Date(oldStart);
-  task.end_date = new Date(oldEndEx);
-  task.inclusiveEnd = task.type === "milestone" ? new Date(oldStart) : addDaysDate(oldEndEx, -1);
   gantt.updateTask(task.id);
   refreshTaskMeta(task);
 }
@@ -1378,7 +1480,7 @@ async function handleDateChange(task) {
   }
   const oldInclEnd = task.type === "milestone" ? new Date(task._preStart) : addDaysDate(task._preEndEx, -1);
   if (fmtDate(newStart) === fmtDate(task._preStart) && fmtDate(newInclEnd) === fmtDate(oldInclEnd)) return;
-  const newBody = rewriteDates(task.body, fmtDate(newStart), fmtDate(newInclEnd));
+  const newBody = rewriteTaskDates(task, fmtDate(newStart), fmtDate(newInclEnd));
   let moved = [];
   if (autoMove && task.type !== "milestone") {
     moved = computeAutoMove(task, newInclEnd);
@@ -1389,17 +1491,19 @@ async function handleDateChange(task) {
   task.inclusiveEnd = newInclEnd;
   const appliedMoved = [];
   for (const m of moved) {
-    const b = rewriteDates(m.task.body, fmtDate(m.newStart), fmtDate(m.newInclEnd));
+    const b = rewriteTaskDates(m.task, fmtDate(m.newStart), fmtDate(m.newInclEnd));
     if (await patchIssueBody(m.task, b)) {
       m.task.body = b;
+      m.task.start_date = m.newStart;
+      m.task.end_date = m.task.type === "milestone" ? new Date(m.newStart) : addDaysDate(m.newInclEnd, 1);
       m.task.inclusiveEnd = m.newInclEnd;
+      refreshTaskMeta(m.task);
+      gantt.updateTask(m.task.id);
       appliedMoved.push(m);
-    } else {
-      revertTaskTo(m.task, m.oldStart, m.oldEndEx);
     }
   }
   refreshTaskMeta(task);
-  moved.forEach(m => refreshTaskMeta(m.task));
+  gantt.updateTask(task.id);
   recomputeRollup();
   const beforeMain = { id: String(task.id), start: fmtDate(task._preStart), inclEnd: fmtDate(oldInclEnd), progress: Math.round(task._preProgress * 100) };
   const afterMain = { id: String(task.id), start: fmtDate(newStart), inclEnd: fmtDate(newInclEnd), progress: Math.round(task.progress * 100) };
@@ -1412,7 +1516,9 @@ async function handleDateChange(task) {
   pushHistory({ kind: "task", changes });
   if (criticalOn) computeCriticalPath();
   updateMeta();
-  setStatus("Guardado #" + task.id + (moved.length ? " y " + moved.length + " dependiente(s)" : "") + ".");
+  const failed = moved.length - appliedMoved.length;
+  setStatus("Guardado #" + task.id + (moved.length ? " y " + appliedMoved.length + " de " + moved.length + " dependientes" : "") +
+    (failed ? ". No se pudieron guardar " + failed + " dependientes." : "."), Boolean(failed));
 }
 async function handleProgressChange(task) {
   const pct = Math.round(task.progress * 100);
@@ -1426,32 +1532,32 @@ async function handleProgressChange(task) {
 }
 // Mover dependientes (solo fin-a-inicio): si un sucesor empezaría antes de que termine el predecesor, se desplaza completo
 function computeAutoMove(task, newInclEnd) {
-  const links = gantt.getLinks().filter(l => l.source === String(task.id) && (l.type === "0" || !l.type));
-  const moved = [];
-  const visited = new Set([String(task.id)]);
-  const queue = links.map(l => ({ id: l.target, predEnd: newInclEnd }));
-  while (queue.length) {
-    const item = queue.shift();
-    if (visited.has(String(item.id))) continue;
-    visited.add(String(item.id));
-    const succ = gantt.getTask(item.id);
-    if (!succ) continue;
-    const minStart = addDaysDate(item.predEnd, 1);
-    if (succ.start_date < minStart) {
-      const dur = succ.type === "milestone" ? 0 : (dayNum(succ.inclusiveEnd) - dayNum(succ.start_date) + 1);
-      const ns = new Date(minStart);
-      const ne = succ.type === "milestone" ? new Date(minStart) : addDaysDate(minStart, dur - 1);
-      moved.push({ task: succ, newStart: ns, newInclEnd: ne, oldStart: new Date(succ.start_date), oldEndEx: new Date(succ.end_date) });
-      succ.start_date = ns;
-      succ.end_date = succ.type === "milestone" ? new Date(ns) : addDaysDate(ne, 1);
-      succ.inclusiveEnd = ne;
-      gantt.updateTask(succ.id);
-      gantt.getLinks().filter(l => l.source === String(succ.id) && (l.type === "0" || !l.type)).forEach(l => {
-        queue.push({ id: l.target, predEnd: ne });
-      });
-    }
+  const successors = new Map();
+  for (const l of gantt.getLinks()) {
+    if (l.type && String(l.type) !== "0") continue;
+    const source = String(l.source);
+    if (!successors.has(source)) successors.set(source, []);
+    successors.get(source).push(String(l.target));
   }
-  return moved;
+  const moved = new Map();
+  const path = new Set();
+  function visit(id, end) {
+    path.add(id);
+    const minStart = addDaysDate(end, 1);
+    for (const target of successors.get(id) || []) {
+      if (path.has(target) || gantt.hasChild(target)) continue;
+      const successor = gantt.getTask(target);
+      if (!successor || (moved.get(target)?.newStart || successor.start_date) >= minStart) continue;
+      const offset = dayNum(successor.inclusiveEnd) - dayNum(successor.start_date);
+      const nextEnd = addDaysDate(minStart, offset);
+      moved.set(target, { task: successor, newStart: minStart, newInclEnd: nextEnd,
+        oldStart: successor.start_date, oldEndEx: successor.end_date });
+      visit(target, nextEnd);
+    }
+    path.delete(id);
+  }
+  visit(String(task.id), newInclEnd);
+  return [...moved.values()];
 }
 function createsCycle(srcId, targetId) {
   const succ = new Map();
@@ -1469,6 +1575,27 @@ function createsCycle(srcId, targetId) {
     (succ.get(cur) || []).forEach(n => stack.push(String(n)));
   }
   return false;
+}
+async function syncNativeDependency(link, add) {
+  let reason;
+  isSaving = true;
+  try {
+    if (!gantt.isTaskExists(link.source)) throw new Error();
+    const id = gantt.getTask(link.source).rest_id;
+    const url = "https://api.github.com/repos/" + REPO + "/issues/" + link.target + "/dependencies/blocked_by" + (add ? "" : "/" + id);
+    const res = await fetch(url, {
+      method: add ? "POST" : "DELETE",
+      headers: authHeaders(),
+      body: add ? JSON.stringify({ issue_id: id }) : undefined
+    });
+    if (res.ok) return "";
+    reason = "GitHub " + res.status;
+  } catch (e) {
+    reason = "sin respuesta";
+  } finally {
+    isSaving = false;
+  }
+  return " El texto del issue quedó guardado, pero no se pudo sincronizar la dependencia nativa (" + reason + ").";
 }
 async function handleLinkAdd(link) {
   const target = gantt.getTask(link.target);
@@ -1489,19 +1616,10 @@ async function handleLinkAdd(link) {
   }
   target.body = newBody;
   pushHistory({ kind: "linkAdd", link: { id: link.id, source: String(link.source), target: String(link.target), type: link.type } });
-  let note = "";
-  const srcTask = gantt.getTask(link.source);
-  if (srcTask) {
-    const res = await fetch("https://api.github.com/repos/" + REPO + "/issues/" + target.id + "/dependencies/blocked_by", {
-      method: "POST",
-      headers: authHeaders(),
-      body: JSON.stringify({ issue_id: srcTask.rest_id })
-    });
-    if (!res.ok) note = " La relación nativa en GitHub falló (" + res.status + "), pero el texto quedó guardado.";
-  }
+  const note = await syncNativeDependency(link, true);
   if (criticalOn) computeCriticalPath();
   updateMeta();
-  setStatus("Enlace guardado: #" + target.id + " depende de #" + link.source + "." + note);
+  setStatus("Enlace guardado: #" + target.id + " depende de #" + link.source + "." + note, Boolean(note));
   linkColorsDirty = true;
 }
 async function handleLinkDelete(link) {
@@ -1516,18 +1634,10 @@ async function handleLinkDelete(link) {
   }
   target.body = newBody;
   pushHistory({ kind: "linkDelete", link: { id: link.id, source: String(link.source), target: String(link.target), type: link.type } });
-  let note = "";
-  const srcTask = gantt.getTask(link.source);
-  if (srcTask) {
-    const res = await fetch("https://api.github.com/repos/" + REPO + "/issues/" + target.id + "/dependencies/blocked_by/" + srcTask.rest_id, {
-      method: "DELETE",
-      headers: authHeaders()
-    });
-    if (!res.ok) note = " La relación nativa en GitHub no se pudo quitar (" + res.status + "), pero el texto quedó actualizado.";
-  }
+  const note = await syncNativeDependency(link, false);
   if (criticalOn) computeCriticalPath();
   updateMeta();
-  setStatus("Enlace quitado: #" + target.id + " ya no depende de #" + link.source + "." + note);
+  setStatus("Enlace quitado: #" + target.id + " ya no depende de #" + link.source + "." + note, Boolean(note));
   linkColorsDirty = true;
   if (focusSet) clearLinkFocus();
 }
@@ -1644,11 +1754,14 @@ function updateHistoryButtons() {
   if (r) r.disabled = !redoStack.length;
 }
 async function applyTaskState(st) {
+  if (!gantt.isTaskExists(st.id)) return false;
   const task = gantt.getTask(st.id);
   if (!task) return false;
   let body = task.body || "";
-  body = rewriteDates(body, st.start, st.inclEnd);
-  body = rewriteProgress(body, st.progress);
+  if (fmtDate(task.start_date) !== st.start || fmtDate(task.inclusiveEnd) !== st.inclEnd) {
+    body = rewriteTaskDates(task, st.start, st.inclEnd);
+  }
+  if (st.progress !== Math.round(task.progress * 100)) body = rewriteProgress(body, st.progress);
   if (!await patchIssueBody(task, body)) return false;
   task.body = body;
   task.start_date = parseYMD(st.start);
@@ -1677,8 +1790,8 @@ async function applyHistoryEntry(entry, toBefore) {
   if (entry.kind === "linkAdd" || entry.kind === "linkDelete") {
     const link = entry.link;
     const doAdd = (entry.kind === "linkAdd" && !toBefore) || (entry.kind === "linkDelete" && toBefore);
+    if (!gantt.isTaskExists(link.target) || !gantt.isTaskExists(link.source)) return false;
     const target = gantt.getTask(link.target);
-    if (!target) return false;
     if (doAdd) {
       const newBody = addDepToBody(target.body, link.source, link.type);
       if (!await patchIssueBody(target, newBody)) return false;
@@ -1693,50 +1806,53 @@ async function applyHistoryEntry(entry, toBefore) {
       suppressLinkEvents = true;
       gantt.deleteLink(link.id);
       suppressLinkEvents = false;
+      if (focusLinkId === link.id) clearLinkFocus();
+      if (selectedLinkId === link.id) selectedLinkId = null;
     }
-    const srcTask = gantt.getTask(link.source);
-    if (srcTask) {
-      const url = "https://api.github.com/repos/" + REPO + "/issues/" + link.target + "/dependencies/blocked_by" + (doAdd ? "" : "/" + srcTask.rest_id);
-      await fetch(url, { method: doAdd ? "POST" : "DELETE", headers: authHeaders(), body: doAdd ? JSON.stringify({ issue_id: srcTask.rest_id }) : undefined });
-    }
+    const note = await syncNativeDependency(link, doAdd);
     linkColorsDirty = true;
-    return true;
+    return note || true;
   }
   return false;
 }
 async function undo() {
-  if (!undoStack.length || !ganttReady) return;
+  if (!undoStack.length || !activeToken || isLoading || isSaving || applyingHistory) return;
   const entry = undoStack[undoStack.length - 1];
   applyingHistory = true;
-  const ok = await applyHistoryEntry(entry, true);
-  applyingHistory = false;
-  if (!ok) { setStatus("No se pudo deshacer: GitHub devolvió un error. No se movió nada.", true); return; }
+  let ok;
+  try { ok = await applyHistoryEntry(entry, true); }
+  catch (e) { ok = false; }
+  finally { applyingHistory = false; }
+  if (!ok) { setStatus("No se pudo deshacer por completo. Recarga para verificar el estado de las tareas.", true); return; }
   undoStack.pop();
   redoStack.push(entry);
   updateHistoryButtons();
   recomputeRollup();
   if (criticalOn) computeCriticalPath();
   updateMeta();
-  setStatus("Deshecho.");
+  setStatus("Deshecho." + (typeof ok === "string" ? ok : ""), typeof ok === "string");
 }
 async function redo() {
-  if (!redoStack.length || !ganttReady) return;
+  if (!redoStack.length || !activeToken || isLoading || isSaving || applyingHistory) return;
   const entry = redoStack[redoStack.length - 1];
   applyingHistory = true;
-  const ok = await applyHistoryEntry(entry, false);
-  applyingHistory = false;
-  if (!ok) { setStatus("No se pudo rehacer: GitHub devolvió un error. No se movió nada.", true); return; }
+  let ok;
+  try { ok = await applyHistoryEntry(entry, false); }
+  catch (e) { ok = false; }
+  finally { applyingHistory = false; }
+  if (!ok) { setStatus("No se pudo rehacer por completo. Recarga para verificar el estado de las tareas.", true); return; }
   redoStack.pop();
   undoStack.push(entry);
   updateHistoryButtons();
   recomputeRollup();
   if (criticalOn) computeCriticalPath();
   updateMeta();
-  setStatus("Rehecho.");
+  setStatus("Rehecho." + (typeof ok === "string" ? ok : ""), typeof ok === "string");
 }
 // Crear tarea nueva como issue de GitHub
 async function createTask() {
-  if (!ganttReady) { setStatus("Primero carga el Gantt.", true); return; }
+  if (!activeToken) { setStatus("Primero carga el Gantt.", true); return; }
+  if (isLoading || isSaving || applyingHistory) return;
   const title = $("#ntTitle").value.trim();
   const start = $("#ntStart").value;
   const end = $("#ntEnd").value;
@@ -1747,22 +1863,35 @@ async function createTask() {
   msg.textContent = "Creando issue...";
   const payload = { title, body: "GanttStart: " + start + "\nGanttDue: " + end };
   if (assignee) payload.assignees = [assignee];
-  const res = await fetch("https://api.github.com/repos/" + REPO + "/issues", {
-    method: "POST",
-    headers: { "Authorization": "Bearer " + $("#token").value.trim(), "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-  if (!res.ok) {
-    if (res.status === 403) msg.textContent = "Tu token es de solo lectura: para crear, pega un token con permiso de escritura.";
-    else msg.textContent = "No se pudo crear el issue (GitHub " + res.status + ").";
+  const token = activeToken;
+  let created;
+  isSaving = true;
+  dataRevision++;
+  $("#ntCreate").disabled = true;
+  try {
+    const res = await fetch("https://api.github.com/repos/" + REPO + "/issues", {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      msg.textContent = "No se pudo crear el issue (GitHub " + res.status + "). Revisa el permiso de escritura.";
+      return;
+    }
+    created = await res.json();
+  } catch (e) {
+    msg.textContent = "No se pudo confirmar la creación. Revisa GitHub antes de intentarlo de nuevo.";
     return;
+  } finally {
+    isSaving = false;
+    $("#ntCreate").disabled = false;
   }
-  const created = await res.json();
-  msg.textContent = "Creado #" + created.number + ". Recargando...";
+  msg.textContent = "";
   $("#newTaskForm").style.display = "none";
   $("#ntTitle").value = "";
-  await load();
-  setStatus("Creado #" + created.number + " (" + title + ").");
+  const reloaded = await load(token);
+  setStatus("Creado #" + created.number + " (" + title + ")." +
+    (reloaded ? "" : " No se pudo actualizar el Gantt."), !reloaded);
 }
 // Exportaciones
 function downloadBlob(content, filename, type) {
@@ -1914,14 +2043,15 @@ function computeCriticalPath() {
 function fitGanttHeight() {
   if (typeof __printing !== "undefined" && __printing) return; // no reajustar mientras se imprime
   var root = document.getElementById("gantt_here");
-  if (!root || typeof gantt === "undefined") return;
+  if (!root || !root.clientWidth || typeof gantt === "undefined") return;
   var visible = 0;
   gantt.eachTask(function (t) { if (gantt.isTaskVisible(t.id)) visible++; });
+  $("#ganttEmpty").hidden = visible !== 0;
   var scaleEl = root.querySelector(".gantt_grid_scale");
   var scaleH = scaleEl ? scaleEl.offsetHeight : 36;
-  var top = root.getBoundingClientRect().top;
+  var top = root.getBoundingClientRect().top + window.scrollY;
   var maxH = window.innerHeight - top - 24;
-  if (maxH < 200) maxH = 200;
+  if (maxH < 300) maxH = 300;
   // Si hay pocas tareas visibles, se estiran las filas para usar el espacio
   // disponible: así las flechas de dependencia tienen hueco entre las barras
   // en vez de apelotonarse. Con muchas tareas, las filas quedan compactas.
@@ -2073,25 +2203,31 @@ function compactColumns() {
     { name: "text", label: "Tarea", tree: true, width: "*", template: function (t) { return '<span title="' + escText(t.text) + '">' + escText(t.text) + '</span>'; } }
   ];
 }
-function compactGridWidth() { return Math.max(180, Math.min(260, window.innerWidth - 160)); }
+function compactGridWidth() { return Math.max(138, Math.min(280, Math.floor(window.innerWidth * .48))); }
+function desktopGridWidth() { return Math.min(885, Math.floor(window.innerWidth * .65)); }
 var __fullCols;
 var __compactCols;
 function applyResponsiveColumns() {
   if (typeof gantt === "undefined") return;
   if (typeof ganttReady !== "undefined" && !ganttReady) return;
-  var compact = window.innerWidth <= 700;
-  if (__compactCols === compact) return;
+  var compact = window.innerWidth <= 1050;
+  var width = compact ? compactGridWidth() : desktopGridWidth();
+  if (__compactCols === compact) {
+    if (compact || gantt.config.grid_width + 180 > window.innerWidth) {
+      gantt.config.grid_width = width;
+      gantt.render();
+    }
+    return;
+  }
   __compactCols = compact;
   if (compact) {
     if (!__fullCols) __fullCols = gantt.config.columns;
     gantt.config.columns = compactColumns();
-    gantt.config.grid_width = compactGridWidth();
+    gantt.config.grid_width = width;
   } else {
     if (__fullCols) gantt.config.columns = __fullCols;
     __fullCols = gantt.config.columns;
-__compactCols = (window.innerWidth <= 700);
-if (__compactCols) { gantt.config.columns = compactColumns(); }
-gantt.config.grid_width = __compactCols ? compactGridWidth() : 885;
+    gantt.config.grid_width = width;
   }
   gantt.render();
   if (typeof fitGanttHeight === "function") fitGanttHeight();
@@ -2262,9 +2398,8 @@ async function saveBaseline() {
   gantt.eachTask(t => {
     data.tasks[t.id] = { start: fmtDate(t.start_date), end: fmtDate(t.inclusiveEnd) };
   });
-  const token = $("#token").value.trim();
   const url = "https://api.github.com/repos/" + GANTT_REPO + "/contents/baseline.json";
-  const headers = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "Content-Type": "application/json" };
+  const headers = authHeaders();
   let sha = null;
   const get = await fetch(url, { headers });
   if (get.ok) { const j = await get.json(); sha = j.sha; }
@@ -2919,23 +3054,58 @@ async function shareLink() {
   } catch (e) {
     msg.textContent = "Copia este enlace: " + SHARED_URL;
   }
-  window.open(SHARED_URL, "_blank");
 }
 
 // Controles
-$("#load").addEventListener("click", load);
+$("#load").addEventListener("click", () => load());
 $("#token").addEventListener("keydown", e => { if (e.key === "Enter") load(); });
 $("#clear").addEventListener("click", () => {
-  localStorage.removeItem("arca_gantt_token");
+  if (isSaving || applyingHistory) return;
+  try { localStorage.removeItem("arca_gantt_token"); } catch (e) {}
+  activeToken = "";
+  dataRevision++;
+  lastIssues = null;
+  lastIssuesSig = "";
+  currentTasks = [];
+  currentLinks = [];
+  currentBaseline = null;
+  selectedLinkId = focusLinkId = focusSet = null;
+  undoStack = [];
+  redoStack = [];
+  stopAutoRefresh();
+  if (ganttReady) {
+    $("#showBaseline").checked = baselineOn = false;
+    gantt.config.readonly = true;
+    suppressLinkEvents = true;
+    gantt.clearAll();
+    suppressLinkEvents = false;
+    showTab("gantt");
+  }
+  for (const id of ["controls", "wrap", "focusBanner", "newTaskForm"]) $("#" + id).style.display = "none";
+  window.__arcaScrolledToWeek = false;
   $("#token").value = "";
-  setStatus("Token borrado de este dispositivo.");
+  $("#token").focus();
+  setStatus("Token borrado. La vista de los issues se cerró.");
 });
-document.querySelectorAll(".viewbtn").forEach(btn => {
+const viewButtons = document.querySelectorAll(".viewbtn");
+viewButtons.forEach(btn => {
+  btn.setAttribute("aria-pressed", String(btn.classList.contains("active")));
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".viewbtn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
+    viewButtons.forEach(b => {
+      b.classList.toggle("active", b === btn);
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
     if (ganttReady) setScale(btn.dataset.mode);
   });
+});
+$("#todayBtn").addEventListener("click", () => {
+  if (!ganttReady || !activeToken) return;
+  showTab("gantt");
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const { min_date: start, max_date: end } = gantt.getState();
+  gantt.showDate(today < start ? start : today >= end ? addDaysDate(end, -1) : today);
+  if (today < start || today >= end) setStatus("Hoy queda fuera del plan. Se mostró el extremo más cercano.");
 });
 $("#fAssignee").addEventListener("change", () => { if (ganttReady) applyFilters(); });
 $("#fStatus").addEventListener("change", () => { if (ganttReady) applyFilters(); });
@@ -2954,8 +3124,8 @@ $("#editToggle").addEventListener("change", e => {
 $("#autoMove").addEventListener("change", e => { autoMove = e.target.checked; });
 $("#autoRefreshToggle").addEventListener("change", e => {
   autoRefreshOn = e.target.checked;
-  localStorage.setItem(AUTO_REFRESH_KEY, autoRefreshOn ? "1" : "0");
-  if (autoRefreshOn) { startAutoRefresh(); checkForUpdates(); }
+  try { localStorage.setItem(AUTO_REFRESH_KEY, autoRefreshOn ? "1" : "0"); } catch (e) {}
+  if (autoRefreshOn) { autoRefreshFails = 0; startAutoRefresh(); checkForUpdates(); }
   else { stopAutoRefresh(); $("#autoRefreshMsg").textContent = "Actualización automática apagada."; }
 });
 $("#focusClearBtn").addEventListener("click", clearLinkFocus);
@@ -3073,7 +3243,7 @@ window.addEventListener("resize", () => {
 });
 
 $("#autoRefreshToggle").checked = autoRefreshOn;
-const saved = localStorage.getItem("arca_gantt_token");
+const saved = storedPreference("arca_gantt_token");
 if (saved) { $("#token").value = saved; load(); }
 </script>
 </body>
